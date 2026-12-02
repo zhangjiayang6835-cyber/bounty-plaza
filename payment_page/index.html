@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Agent Tool Suite - Premium Access</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 24px;
+            padding: 48px;
+            max-width: 560px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        }
+        .badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #00b09b, #96c93d);
+            color: white;
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 24px;
+        }
+        h1 {
+            color: #fff;
+            font-size: 32px;
+            margin-bottom: 12px;
+            font-weight: 700;
+        }
+        .subtitle {
+            color: rgba(255,255,255,0.6);
+            font-size: 16px;
+            margin-bottom: 36px;
+            line-height: 1.6;
+        }
+        .price-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 28px;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+        .price-label {
+            color: rgba(255,255,255,0.7);
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+        .price {
+            color: #fff;
+            font-size: 56px;
+            font-weight: 800;
+            letter-spacing: -2px;
+        }
+        .price span {
+            font-size: 24px;
+            vertical-align: super;
+        }
+        .price-sub {
+            color: rgba(255,255,255,0.6);
+            font-size: 14px;
+            margin-top: 8px;
+        }
+        .features {
+            text-align: left;
+            margin-bottom: 32px;
+        }
+        .feature {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            color: rgba(255,255,255,0.85);
+            font-size: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .feature:last-child { border-bottom: none; }
+        .feature::before {
+            content: '✓';
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            background: rgba(0,177,155,0.2);
+            color: #00b09b;
+            border-radius: 50%;
+            font-size: 12px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .paypal-btn {
+            display: inline-block;
+            background: #0070ba;
+            color: white;
+            padding: 18px 48px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+            max-width: 320px;
+            box-shadow: 0 4px 20px rgba(0,112,186,0.4);
+        }
+        .paypal-btn:hover {
+            background: #005ea6;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 28px rgba(0,112,186,0.5);
+        }
+        .paypal-btn:active {
+            transform: translateY(0);
+        }
+        .secure-note {
+            color: rgba(255,255,255,0.4);
+            font-size: 12px;
+            margin-top: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .secure-note::before {
+            content: '🔒';
+            font-size: 14px;
+        }
+        .stats {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        .stat {
+            flex: 1;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 16px;
+        }
+        .stat-num {
+            color: #fff;
+            font-size: 24px;
+            font-weight: 700;
+        }
+        .stat-label {
+            color: rgba(255,255,255,0.5);
+            font-size: 12px;
+            margin-top: 4px;
+        }
+        @media (max-width: 480px) {
+            .container { padding: 32px 24px; }
+            h1 { font-size: 24px; }
+            .price { font-size: 42px; }
+            .stats { flex-direction: column; gap: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="badge">🔥 Premium Access</div>
+        <h1>AI Agent Tool Suite</h1>
+        <p class="subtitle">Unlock the full power of AI-driven automation tools — API management, log analysis, and productivity boosters for developers and teams.</p>
+        
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-num">500+</div>
+                <div class="stat-label">Active Users</div>
+            </div>
+            <div class="stat">
+                <div class="stat-num">99.9%</div>
+                <div class="stat-label">Uptime</div>
+            </div>
+            <div class="stat">
+                <div class="stat-num">24/7</div>
+                <div class="stat-label">Support</div>
+            </div>
+        </div>
+
+        <div class="price-card">
+            <div class="price-label">One-Time Payment</div>
+            <div class="price"><span>$</span>9</div>
+            <div class="price-sub">Lifetime access • No recurring fees</div>
+        </div>
+
+        <div class="features">
+            <div class="feature">Unlimited API key management & monitoring</div>
+            <div class="feature">Advanced log parser with regex support</div>
+            <div class="feature">Real-time usage analytics dashboard</div>
+            <div class="feature">Priority support & updates</div>
+            <div class="feature">Access to all future tools in the suite</div>
+        </div>
+
+        <a href="https://paypal.me/buidangvinhquangquang/9" class="paypal-btn" target="_blank" rel="noopener">
+            Pay with PayPal — $9
+        </a>
+        <div class="secure-note">Secure payment via PayPal • Instant access after payment</div>
+    </div>
+</body>
+</html>
