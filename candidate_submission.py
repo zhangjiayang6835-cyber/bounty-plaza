@@ -88,3 +88,41 @@ def drain_horizon_table_f52(horizon_table, drain_limit=512):
     drained[invalid_mask] = -1
     
     return drained
+
+def partition_cursor_6d79(raw_cursors, backpressure_limit=1024):
+    """
+    Partitions the MCP SSE stream cursor for chunk boundary reassembly.
+    
+    This function implements the reassembly logic for Streaming MCP SSE by 
+    aligning cursor indices with the STREAM_WATERMARK_MASK and applying 
+    backpressure backoff. Cursors that exceed the backpressure_limit are 
+    invalidated to signal a buffer stall or reset.
+    
+    Args:
+        raw_cursors (np.ndarray): The raw cursor indices from the stream.
+        backpressure_limit (int): The threshold for backpressure activation.
+                                 Defaults to 1024 for 20-vector conformance.
+                                 
+    Returns:
+        np.ndarray: The reconciled and partitioned cursors.
+    """
+    # Convert input to a numpy array
+    cursors = np.asanyarray(raw_cursors, dtype=np.int64)
+    
+    # Work on a copy to maintain immutability
+    reconciled = np.copy(cursors)
+    
+    # Step 1: Apply the 52-bit stream watermark mask to align with the 
+    # physical address space (f52 conformance).
+    reconciled &= STREAM_WATERMARK_MASK
+    
+    # Step 2: Identify cursors that exceed the backpressure limit.
+    # These represent indices that have drifted out of the current 
+    # reassembly window or indicate high buffer pressure.
+    backpressure_mask = (reconciled >= backpressure_limit)
+    
+    # Step 3: Apply backoff by setting these indices to -1.
+    # This signals the stream processor to wait for more data or clear the buffer.
+    reconciled[backpressure_mask] = -1
+    
+    return reconciled
