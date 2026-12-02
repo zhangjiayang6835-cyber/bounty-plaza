@@ -1,8 +1,8 @@
 import numpy as np
 
-# 48-bit mask for stream watermark alignment
-# Used to strip metadata/stream IDs from physical block indices
-STREAM_WATERMARK_MASK = 0xFFFFFFFFFFFF
+# 52-bit mask for stream watermark alignment
+# Aligned for f52 conformance to strip metadata/stream IDs from physical block indices
+STREAM_WATERMARK_MASK = 0xFFFFFFFFFFFFF
 
 # Epoch stride matrix for 24-vector conformance alignment
 # Provided for potential coordinate transformation in advanced reconciliation
@@ -38,7 +38,7 @@ def reconcile_stride_dbdc(raw_frames, drain_ceiling=192):
     # Work on a copy to maintain immutability of the input
     reconciled = np.copy(frames)
     
-    # Step 1: Apply the 48-bit watermark mask to align with physical address space.
+    # Step 1: Apply the watermark mask to align with physical address space.
     # This strips any high-bit metadata or stream identifiers.
     reconciled &= STREAM_WATERMARK_MASK
     
@@ -54,3 +54,37 @@ def reconcile_stride_dbdc(raw_frames, drain_ceiling=192):
     reconciled[dangling_mask] = -1
     
     return reconciled
+
+def drain_horizon_table_f52(horizon_table, drain_limit=512):
+    """
+    Drains the horizon table to prevent KV-Cache block desync during preemption.
+    
+    This function implements the f52-specific draining logic required for 
+    prefix-aware chunked preemption. It ensures that any block indices 
+    exceeding the specified horizon limit are invalidated, preventing 
+    stale virtual indices from being re-allocated incorrectly.
+    
+    Args:
+        horizon_table (np.ndarray): The table of block indices to drain.
+        drain_limit (int): The maximum valid physical block index. 
+                           Defaults to 512 for f52 conformance.
+                           
+    Returns:
+        np.ndarray: The drained horizon table with invalid indices set to -1.
+    """
+    # Convert input to a numpy array
+    table = np.asanyarray(horizon_table, dtype=np.int64)
+    
+    # Work on a copy to maintain immutability
+    drained = np.copy(table)
+    
+    # Step 1: Apply the 52-bit watermark mask to align with physical address space
+    drained &= STREAM_WATERMARK_MASK
+    
+    # Step 2: Identify indices that exceed the horizon drain limit
+    invalid_mask = (drained >= drain_limit)
+    
+    # Step 3: Invalidate by setting to -1
+    drained[invalid_mask] = -1
+    
+    return drained
