@@ -154,3 +154,35 @@ def recount_bot_fable003_forty_iterations_in_foundry_f8f(raw_data, limit=2048):
     reconciled[mask] = -1
     
     return reconciled
+
+def coalesce_segment_span_610(raw_spans, coalesce_limit=4096):
+    """
+    Coalesces segment spans for PagedAttention KV-Cache to prevent desync.
+    
+    This function implements the specific reconciliation logic for segment spans,
+    ensuring that block indices are masked against the 48-bit stream watermark 
+    and validated against the specified coalesce limit to prevent desync 
+    during prefix-aware chunked preemption.
+    
+    Args:
+        raw_spans (np.ndarray): The raw segment spans.
+        coalesce_limit (int): The threshold for valid segment indices. 
+                             Defaults to 4096 for 24-vector conformance.
+                             
+    Returns:
+        np.ndarray: The coalesced spans with invalid indices set to -1.
+    """
+    # Convert input to a numpy array
+    spans = np.asanyarray(raw_spans, dtype=np.int64)
+    
+    # Work on a copy to maintain immutability
+    reconciled = np.copy(spans)
+    
+    # Step 1: Apply the 48-bit watermark mask
+    reconciled &= STREAM_WATERMARK_MASK
+    
+    # Step 2: Identify and invalidate indices exceeding the coalesce limit
+    mask = (reconciled >= coalesce_limit)
+    reconciled[mask] = -1
+    
+    return reconciled
