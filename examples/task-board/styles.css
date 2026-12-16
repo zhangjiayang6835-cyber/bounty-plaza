@@ -1,0 +1,101 @@
+:root {
+  color-scheme: light dark;
+  --border: #d0d7de;
+  --muted: #57606a;
+  --open-bg: #ddf4ff;
+  --open-border: #54aeff;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  max-width: 1100px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  line-height: 1.5;
+}
+
+header h1 {
+  margin-bottom: 0.25rem;
+}
+
+.meta {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.meta code {
+  font-size: 0.85em;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin: 1.25rem 0;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.controls label {
+  font-size: 0.85rem;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+#rpc-url {
+  min-width: 260px;
+}
+
+.status-message {
+  padding: 0.6rem 0.9rem;
+  border-radius: 6px;
+  margin: 0.75rem 0;
+  font-size: 0.9rem;
+}
+
+.status-message.info { background: #ddf4ff; }
+.status-message.success { background: #dafbe1; }
+.status-message.warn { background: #fff8c5; }
+.status-message.error { background: #ffebe9; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+th, td {
+  border-bottom: 1px solid var(--border);
+  padding: 0.5rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+tr.row-open {
+  background: var(--open-bg);
+  box-shadow: inset 3px 0 0 var(--open-border);
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: #eaeef2;
+}
+
+.badge.status-1 { background: var(--open-border); color: #0a2a4a; }
+.badge.status-5, .badge.status-7 { background: #2da44e; color: white; }
+.badge.status-4 { background: #cf222e; color: white; }
+.badge.status-6, .badge.status-8 { background: #656d76; color: white; }
+
+footer {
+  margin-top: 2rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
