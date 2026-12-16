@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SIC Task Board (read-only)</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header>
+    <h1>SIC Task Board</h1>
+    <p class="meta">
+      Read-only view of the SICEscrow contract on Base mainnet (chain id <code id="chain-id"></code>).
+      No wallet connection, no keys, no backend &mdash; every value shown is read live from the chain via a public RPC endpoint.
+    </p>
+    <p class="meta">
+      Contract: <code id="contract-address"></code>
+      (<a id="contract-link" target="_blank" rel="noopener">view on BaseScan ↗</a>)
+      &middot; Version: <strong id="contract-version">…</strong>
+    </p>
+  </header>
+
+  <section class="controls">
+    <label>
+      RPC URL
+      <input id="rpc-url" type="text" spellcheck="false" />
+    </label>
+    <button id="reset-rpc" type="button">Reset to default</button>
+    <label>
+      Filter by status
+      <select id="status-filter">
+        <option value="all">All</option>
+      </select>
+    </label>
+    <button id="refresh" type="button">Refresh</button>
+    <span class="meta">Active RPC: <code id="active-rpc">—</code> &middot; Last updated: <code id="updated-at">—</code></span>
+  </section>
+
+  <div id="status-message" class="status-message" role="status" aria-live="polite" hidden></div>
+
+  <table id="task-table" aria-label="SIC tasks">
+    <thead>
+      <tr>
+        <th>Task ID</th>
+        <th>Status</th>
+        <th>Amount</th>
+        <th>Deadline</th>
+        <th>Poster</th>
+        <th>Worker</th>
+        <th>Spec hash</th>
+        <th>Links</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <footer>
+    MIT licensed &middot; no tracking, no third-party scripts, no API keys required.
+    <a href="./README.md">README</a>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

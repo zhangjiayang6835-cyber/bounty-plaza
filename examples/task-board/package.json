@@ -1,0 +1,13 @@
+{
+  "name": "sic-task-board",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Read-only SIC task board for the SICEscrow contract on Base mainnet.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test",
+    "verify": "node verify.js",
+    "serve": "python3 -m http.server 8000"
+  }
+}
