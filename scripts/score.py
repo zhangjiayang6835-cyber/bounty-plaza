@@ -197,7 +197,7 @@ def evaluate(code_file: str, test_dir: str = None) -> dict:
     # 防路径遍历
     real_path = os.path.realpath(code_file)
     allowed_dir = os.path.realpath(os.getenv("SUBMISSION_DIR", os.path.dirname(code_file)))
-    if not real_path.startswith(allowed_dir):
+    if real_path != allowed_dir and not real_path.startswith(allowed_dir + os.sep):
         raise ValueError(f"代码文件不在允许的目录中: {code_file}")
 
     # 预先读入内存，避免 TOCTOU
