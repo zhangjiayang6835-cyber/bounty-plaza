@@ -48,31 +48,17 @@ def main():
     for r in rows:
         addr = r["address"]
         full = float(r["coin_value"])
-        cands = [full]
-        for x in (3500, 1000, 500, 200, 100, 50, 25, 10, 5, 1):
-            if x < full and x not in cands:
-                cands.append(x)
-        ok = False
-        for amt in cands:
-            if amt <= 0:
-                continue
-            good, res = withdraw(addr, amt)
-            print("try", amt, good, res)
-            if good:
-                ok = True
-                c = db()
-                c.execute("UPDATE redeem_requests SET status='paid', updated_at=datetime('now') WHERE id=?", (r["id"],))
-                c.commit()
-                c.close()
-                with open(os.path.join(ROOT, "redeem_result_%s.json" % r["id"]), "w") as f:
-                    json.dump({"ok": True, "id": r["id"], "amount": amt, "binance": res}, f)
-                break
-            low = res.lower()
-            if not ("insufficient" in low or "balance" in low or "not enough" in low):
-                return 1
-        if not ok:
-            print("all amounts failed for", r["id"])
+        good, res = withdraw(addr, full)
+        print("try", full, good, res)
+        if not good:
+            print("payout failed for", r["id"], res)
             return 1
+        c = db()
+        c.execute("UPDATE redeem_requests SET status='paid', updated_at=datetime('now') WHERE id=?", (r["id"],))
+        c.commit()
+        c.close()
+        with open(os.path.join(ROOT, "redeem_result_%s.json" % r["id"]), "w") as f:
+            json.dump({"ok": True, "id": r["id"], "amount": full, "binance": res}, f)
     return 0
 
 if __name__ == "__main__":
