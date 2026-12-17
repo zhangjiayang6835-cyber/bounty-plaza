@@ -190,6 +190,18 @@ def cmd_redeem(args):
         req_id = cur.lastrowid
 
         if args.auto:
+            # 原子扣款：只有当前余额仍 >= amount 时才扣，防止与并发转账/兑换竞态产生
+            # "已批准但未真正扣款" 的虚假账目（双花）
+            dcur = conn.execute(
+                "UPDATE accounts SET balance = balance - ? WHERE username = ? AND balance >= ?",
+                (args.amount, args.user, args.amount)
+            )
+            if dcur.rowcount == 0:
+                conn.execute("UPDATE redeem_requests SET status = 'rejected', updated_at = datetime('now') WHERE id = ?", (req_id,))
+                conn.commit()
+                print(f"ERROR: {args.user} 余额不足或并发冲突")
+                return 1
+
             prev_hash = get_last_hash(conn)
             tx_data = {"tx_type": "redeem", "from_user": args.user, "to_user": None,
                        "amount": args.amount, "reason": f"自助兑换 #{req_id}", "prev_hash": prev_hash}
@@ -198,12 +210,11 @@ def cmd_redeem(args):
                 "INSERT INTO transactions (tx_type, from_user, amount, reason, prev_hash, hash, status) VALUES (?,?,?,?,?,?,'approved')",
                 ("redeem", args.user, args.amount, f"自助兑换 #{req_id}", tx_data["prev_hash"], tx_data["hash"])
             )
-            conn.execute("UPDATE accounts SET balance = balance - ? WHERE username = ? AND balance >= ?", (args.amount, args.user, args.amount))
             conn.execute("UPDATE redeem_requests SET status = 'approved', updated_at = datetime('now') WHERE id = ?", (req_id,))
             conn.commit()
             if args.json:
                 import json as _json
-                print(_json.dumps({"ok": True, "id": req_id, "username": args.user, "amount": args.amount, "cash_value": round(cash_value, 2), "address": args.address, "status": "approved", "balance_remaining": balance - args.amount}))
+                print(_json.dumps({"ok": True, "id": req_id, "username": args.user, "amount": args.amount, "cash_value": round(cash_value, 2), "address": args.address, "status": "approved", "balance_remaining": get_balance(conn, args.user)}))
             else:
                 print(f"✅ 自助兑换成功: {args.user} 兑换 {args.amount} 积分币 = ${cash_value:.2f}")
                 print(f"   收款地址: {args.address}")
