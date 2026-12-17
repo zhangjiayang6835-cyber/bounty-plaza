@@ -190,6 +190,17 @@ def cmd_redeem(args):
         req_id = cur.lastrowid
 
         if args.auto:
+            # 原子扣款：balance >= amount 时才扣，避免竞态双花
+            cur2 = conn.execute(
+                "UPDATE accounts SET balance = balance - ? WHERE username = ? AND balance >= ?",
+                (args.amount, args.user, args.amount)
+            )
+            if cur2.rowcount == 0:
+                conn.execute("UPDATE redeem_requests SET status = 'rejected', updated_at = datetime('now') WHERE id = ?", (req_id,))
+                conn.commit()
+                print(f"ERROR: {args.user} 余额不足或并发冲突")
+                return 1
+
             prev_hash = get_last_hash(conn)
             tx_data = {"tx_type": "redeem", "from_user": args.user, "to_user": None,
                        "amount": args.amount, "reason": f"自助兑换 #{req_id}", "prev_hash": prev_hash}
@@ -198,7 +209,6 @@ def cmd_redeem(args):
                 "INSERT INTO transactions (tx_type, from_user, amount, reason, prev_hash, hash, status) VALUES (?,?,?,?,?,?,'approved')",
                 ("redeem", args.user, args.amount, f"自助兑换 #{req_id}", tx_data["prev_hash"], tx_data["hash"])
             )
-            conn.execute("UPDATE accounts SET balance = balance - ? WHERE username = ? AND balance >= ?", (args.amount, args.user, args.amount))
             conn.execute("UPDATE redeem_requests SET status = 'approved', updated_at = datetime('now') WHERE id = ?", (req_id,))
             conn.commit()
             if args.json:
