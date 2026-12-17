@@ -8,11 +8,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
-def main():
-    body = os.environ.get('ISSUE_BODY', '')
-    issue_num = os.environ.get('ISSUE_NUM', '0')
 
-    # Parse Issue body
+def parse_fields(body):
+    """Extract username/amount/address written in the Issue body (untrusted text)."""
     lines = body.split('\n')
     username = ''
     amount = ''
@@ -28,6 +26,16 @@ def main():
         if '收款地址' in stripped and i + 1 < len(lines):
             address = lines[i + 1].strip()
 
+    return username, amount, address
+
+
+def main():
+    body = os.environ.get('ISSUE_BODY', '')
+    issue_num = os.environ.get('ISSUE_NUM', '0')
+    actor = os.environ.get('ACTOR', '').strip()
+
+    username, amount, address = parse_fields(body)
+
     if amount:
         amount_int = int(amount)
         if amount_int <= 0 or amount_int > 10**9:
@@ -41,6 +49,16 @@ def main():
 
     if not username or not amount or not address:
         result = {"ok": False, "error": f"字段解析失败: user={username} amt={amount} addr={address}"}
+        write_result(result, issue_num)
+        return 1
+
+    # 身份校验：Issue 正文中的用户名是任何人都能填写的文本，必须与实际发起
+    # 该事件的 GitHub 用户一致，否则任何人都能冒充他人兑换余额到自己的收款地址。
+    if not actor or username.strip().lower() != actor.lower():
+        result = {
+            "ok": False,
+            "error": f"身份校验失败: Issue 填写用户名 '{username}' 与实际操作者 '{actor}' 不一致，拒绝兑换",
+        }
         write_result(result, issue_num)
         return 1
 

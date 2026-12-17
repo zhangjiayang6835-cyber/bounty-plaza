@@ -27,6 +27,7 @@ jobs:
         env:
           ISSUE_BODY: ${{ github.event.issue.body }}
           ISSUE_NUM: ${{ github.event.issue.number }}
+          ACTOR: ${{ github.event.comment.user.login || github.event.issue.user.login }}
         run: python scripts/redeem_issue.py
 
       - name: Auto payout via Binance
