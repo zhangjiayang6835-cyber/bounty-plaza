@@ -63,40 +63,33 @@ def get_balance(username: str):
 
 @app.post("/redeem")
 def create_redeem(req: RedeemRequest):
-    """自助兑换：自动校验并批准"""
+    """提交兑换申请（待管理员审核批准）
+
+    注意：此接口对外开放，调用方可在请求体中填写任意 username，无法验证
+    调用者就是该账户的真正所有者。因此这里只创建 'pending' 记录，绝不能
+    在这个接口里自动批准或扣减余额——那等价于任何人都能冒充他人
+    （例如 admin）把其余额兑换到自己填的收款地址。真正的批准/扣款只能
+    由管理员通过 `coin.py approve --id` 执行，那条路径会重新核实余额。
+    """
     if req.amount < coin.MIN_REDEEM:
         raise HTTPException(status_code=400, detail=f"最低兑换 {coin.MIN_REDEEM} 积分币")
 
     conn = coin.get_db()
-    balance = coin.get_balance(conn, req.username)
-    if balance < req.amount:
+    try:
+        balance = coin.get_balance(conn, req.username)
+        if balance < req.amount:
+            raise HTTPException(status_code=400, detail=f"余额不足（{balance} < {req.amount}）")
+
+        cash_value = req.amount * coin.RATE
+        coin.ensure_account(conn, req.username)
+        cur = conn.execute(
+            "INSERT INTO redeem_requests (username, amount, coin_value, address, status) VALUES (?,?,?,?,'pending')",
+            (req.username, req.amount, cash_value, req.address)
+        )
+        req_id = cur.lastrowid
+        conn.commit()
+    finally:
         conn.close()
-        raise HTTPException(status_code=400, detail=f"余额不足（{balance} < {req.amount}）")
-
-    # 直接走自助模式（自动批准）
-    cash_value = req.amount * coin.RATE
-    coin.ensure_account(conn, req.username)
-    cur = conn.execute(
-        "INSERT INTO redeem_requests (username, amount, coin_value, address, status) VALUES (?,?,?,?,'pending')",
-        (req.username, req.amount, cash_value, req.address)
-    )
-    req_id = cur.lastrowid
-
-    # 自动批准 & 扣余额
-    prev_hash = coin.get_last_hash(conn)
-    tx_data = {
-        "tx_type": "redeem", "from_user": req.username, "to_user": None,
-        "amount": req.amount, "reason": f"自助兑换 #{req_id}", "prev_hash": prev_hash,
-    }
-    tx_data["hash"] = coin.compute_hash(tx_data)
-    conn.execute(
-        "INSERT INTO transactions (tx_type, from_user, amount, reason, prev_hash, hash, status) VALUES (?,?,?,?,?,?,'approved')",
-        ("redeem", req.username, req.amount, f"自助兑换 #{req_id}", tx_data["prev_hash"], tx_data["hash"])
-    )
-    conn.execute("UPDATE accounts SET balance = balance - ? WHERE username = ?", (req.amount, req.username))
-    conn.execute("UPDATE redeem_requests SET status = 'approved', updated_at = datetime('now') WHERE id = ?", (req_id,))
-    conn.commit()
-    conn.close()
 
     return {
         "redeem_id": req_id,
@@ -104,8 +97,8 @@ def create_redeem(req: RedeemRequest):
         "amount_coins": req.amount,
         "cash_usd": round(cash_value, 2),
         "address": req.address,
-        "status": "approved",
-        "message": f"兑换 #{req_id} 已自动批准，等待管理员打款",
+        "status": "pending",
+        "message": f"兑换 #{req_id} 已提交，等待管理员审核批准后打款",
     }
 
 
