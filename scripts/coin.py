@@ -130,6 +130,10 @@ def cmd_balance(args):
 
 
 def cmd_transfer(args):
+    if args.amount < 1:
+        print("ERROR: 金额必须大于 0")
+        return 1
+
     conn = get_db()
     try:
         ensure_account(conn, args.from_user)
