@@ -15,7 +15,7 @@ python app.py
 | 接口 | 说明 |
 |------|------|
 | `GET /balance/{username}` | 查询余额和折合现金 |
-| `POST /redeem` | 自助兑换（自动审批） |
+| `POST /redeem` | 提交兑换申请（待管理员审核批准，不会自动扣款） |
 | `GET /redeem/{id}` | 查询兑换状态 |
 | `GET /history/{username}` | 兑换历史 |
 | `GET /ledger` | 排行榜 |

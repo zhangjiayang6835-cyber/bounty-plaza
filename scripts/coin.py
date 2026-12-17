@@ -233,7 +233,7 @@ def cmd_approve(args):
             print(f"ERROR: 兑换请求 #{args.id} 不存在或已被处理")
             return 1
 
-        cur = conn.execute("SELECT username, amount, coin_value FROM redeem_requests WHERE id = ?", (args.id,))
+        cur = conn.execute("SELECT username, amount, coin_value, address FROM redeem_requests WHERE id = ?", (args.id,))
         req = cur.fetchone()
         username = req["username"]
         amount = req["amount"]
