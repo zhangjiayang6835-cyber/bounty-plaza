@@ -11,17 +11,19 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 def main():
     body = os.environ.get('ISSUE_BODY', '')
     issue_num = os.environ.get('ISSUE_NUM', '0')
+    # The redeeming account must be the authenticated GitHub actor who
+    # opened the issue / posted the comment, never a free-text field from
+    # the issue body — otherwise anyone could type another user's name and
+    # drain that user's coin balance to an address of their own choosing.
+    username = os.environ.get('ISSUE_AUTHOR', '').strip()
 
     # Parse Issue body
     lines = body.split('\n')
-    username = ''
     amount = ''
     address = ''
 
     for i, line in enumerate(lines):
         stripped = line.strip()
-        if '用户名' in stripped and i + 1 < len(lines):
-            username = lines[i + 1].strip()
         if '兑换数量' in stripped and i + 1 < len(lines):
             raw_amt = lines[i + 1].strip()
             amount = ''.join(c for c in raw_amt if c.isdigit())
