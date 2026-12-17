@@ -68,35 +68,49 @@ def create_redeem(req: RedeemRequest):
         raise HTTPException(status_code=400, detail=f"最低兑换 {coin.MIN_REDEEM} 积分币")
 
     conn = coin.get_db()
-    balance = coin.get_balance(conn, req.username)
-    if balance < req.amount:
+    try:
+        balance = coin.get_balance(conn, req.username)
+        if balance < req.amount:
+            raise HTTPException(status_code=400, detail=f"余额不足（{balance} < {req.amount}）")
+
+        # 直接走自助模式（自动批准）
+        cash_value = req.amount * coin.RATE
+        coin.ensure_account(conn, req.username)
+        cur = conn.execute(
+            "INSERT INTO redeem_requests (username, amount, coin_value, address, status) VALUES (?,?,?,?,'pending')",
+            (req.username, req.amount, cash_value, req.address)
+        )
+        req_id = cur.lastrowid
+
+        # 原子扣款：balance >= amount 时才扣，避免竞态双花
+        cur2 = conn.execute(
+            "UPDATE accounts SET balance = balance - ? WHERE username = ? AND balance >= ?",
+            (req.amount, req.username, req.amount)
+        )
+        if cur2.rowcount == 0:
+            conn.rollback()
+            raise HTTPException(status_code=409, detail=f"余额不足（并发冲突），请重试")
+
+        # 自动批准
+        prev_hash = coin.get_last_hash(conn)
+        tx_data = {
+            "tx_type": "redeem", "from_user": req.username, "to_user": None,
+            "amount": req.amount, "reason": f"自助兑换 #{req_id}", "prev_hash": prev_hash,
+        }
+        tx_data["hash"] = coin.compute_hash(tx_data)
+        conn.execute(
+            "INSERT INTO transactions (tx_type, from_user, amount, reason, prev_hash, hash, status) VALUES (?,?,?,?,?,?,'approved')",
+            ("redeem", req.username, req.amount, f"自助兑换 #{req_id}", tx_data["prev_hash"], tx_data["hash"])
+        )
+        conn.execute("UPDATE redeem_requests SET status = 'approved', updated_at = datetime('now') WHERE id = ?", (req_id,))
+        conn.commit()
+    except HTTPException:
+        raise
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
         conn.close()
-        raise HTTPException(status_code=400, detail=f"余额不足（{balance} < {req.amount}）")
-
-    # 直接走自助模式（自动批准）
-    cash_value = req.amount * coin.RATE
-    coin.ensure_account(conn, req.username)
-    cur = conn.execute(
-        "INSERT INTO redeem_requests (username, amount, coin_value, address, status) VALUES (?,?,?,?,'pending')",
-        (req.username, req.amount, cash_value, req.address)
-    )
-    req_id = cur.lastrowid
-
-    # 自动批准 & 扣余额
-    prev_hash = coin.get_last_hash(conn)
-    tx_data = {
-        "tx_type": "redeem", "from_user": req.username, "to_user": None,
-        "amount": req.amount, "reason": f"自助兑换 #{req_id}", "prev_hash": prev_hash,
-    }
-    tx_data["hash"] = coin.compute_hash(tx_data)
-    conn.execute(
-        "INSERT INTO transactions (tx_type, from_user, amount, reason, prev_hash, hash, status) VALUES (?,?,?,?,?,?,'approved')",
-        ("redeem", req.username, req.amount, f"自助兑换 #{req_id}", tx_data["prev_hash"], tx_data["hash"])
-    )
-    conn.execute("UPDATE accounts SET balance = balance - ? WHERE username = ?", (req.amount, req.username))
-    conn.execute("UPDATE redeem_requests SET status = 'approved', updated_at = datetime('now') WHERE id = ?", (req_id,))
-    conn.commit()
-    conn.close()
 
     return {
         "redeem_id": req_id,
