@@ -119,7 +119,7 @@ def is_real_external(item):
     return is_not_own_repo(item)
 
 def is_not_own_repo(item):
-    """排除我们自己的仓库（虚拟任务）"""
+    """排除我们自身的仓库（虚拟任务）"""
     url = item.get("html_url", "")
     for owner in ["zhangjiayang6835-cyber", "zhangjiayang6835"]:
         if f"github.com/{owner}/" in url:
@@ -150,7 +150,7 @@ def main():
 
         body = item.get("body") or ""
         title = item.get("title", "")
-        amounts = extract_amounts(title + chr(92) + "n" + body)
+        amounts = extract_amounts(title + "\n" + body)
         amount = max(amounts) if amounts else 0
 
         num = create_issue(item, amount)
