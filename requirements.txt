@@ -1,0 +1,4 @@
+torch>=2.0.0
+numpy
+pytest
+# Note: tt_lib is assumed to be pre-installed in the Tenstorrent environment
