@@ -12,16 +12,20 @@ def main():
     body = os.environ.get('ISSUE_BODY', '')
     issue_num = os.environ.get('ISSUE_NUM', '0')
 
+    # The authenticated GitHub actor who triggered the redeem (comment /redeem
+    # or opened/labeled the issue). This is the trust boundary: payouts must be
+    # tied to the actor, never to username text parsed from the issue body,
+    # which an attacker can forge to impersonate another user.
+    actor = os.environ.get('ISSUE_ACTOR', '').strip()
+
     # Parse Issue body
     lines = body.split('\n')
-    username = ''
+    username = actor or ''
     amount = ''
     address = ''
 
     for i, line in enumerate(lines):
         stripped = line.strip()
-        if '用户名' in stripped and i + 1 < len(lines):
-            username = lines[i + 1].strip()
         if '兑换数量' in stripped and i + 1 < len(lines):
             raw_amt = lines[i + 1].strip()
             amount = ''.join(c for c in raw_amt if c.isdigit())
