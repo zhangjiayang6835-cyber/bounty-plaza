@@ -135,6 +135,11 @@ def cmd_transfer(args):
         ensure_account(conn, args.from_user)
         ensure_account(conn, args.to_user)
 
+        # 拒绝非正金额：转账金额必须大于 0，避免零币/负币转账绕过审计
+        if args.amount < 1:
+            print(f"ERROR: 金额必须大于 0")
+            return 1
+
         # 原子扣款：balance >= amount 时才扣，避免竞态双花
         cur = conn.execute(
             "UPDATE accounts SET balance = balance - ? WHERE username = ? AND balance >= ?",
