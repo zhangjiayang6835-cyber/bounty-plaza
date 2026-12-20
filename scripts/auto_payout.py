@@ -19,27 +19,12 @@ auto_payout.py — 本地自动打款守护脚本
 import argparse
 import json
 import os
-import dotenv
-
-_env_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".env")
-if os.path.isfile(_env_path):
-    dotenv.load_dotenv(_env_path)
-
 import sqlite3
-
-try:
-    _env = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".env")
-    if os.path.isfile(_env):
-        dotenv.load_dotenv(_env)
-except ImportError:
-    pass
-
 import subprocess
 import sys
 import time
 import urllib.request
 from datetime import datetime, timezone
-from hashlib import sha256 as _sha256
 
 # ── 路径 ──
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -47,7 +32,7 @@ REPO_ROOT = os.path.dirname(HERE)
 DB_PATH = os.path.join(REPO_ROOT, "data", "coins.db")
 
 # ── Binance API ──
-BINANCE_API_KEY = os.e*******get("BINANCE_API_KEY", "") or ""
+BINANCE_API_KEY = os.environ.get("BINANCE_API_KEY", "") or ""
 BINANCE_SECRET_KEY = os.environ.get("BINANCE_SECRET_KEY", "") or ""
 GH_TOKEN = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN", "")
 
@@ -156,7 +141,7 @@ def process_one(req: dict) -> bool:
     username = req["username"]
     amount = req["amount"]
     address = req.get("address", "")
-    cash_value = req.get("coin_value", amount * coin.RATE)
+    cash_value = req.get("coin_value", amount * 0.72)
 
     print(f"\n  处理兑换 #{rid}: {username} ${cash_value:.2f} -> {address[:16]}...")
 
