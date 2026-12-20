@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""redeem_issue.py — Parse Issue body and process redemption."""
+"""redeem_issue.py — Parse Issue body and process redemption.
+
+Security: The username is taken from the authenticated GitHub issue author
+(ISSUE_AUTHOR env var), never from attacker-controlled issue body text.
+Amount and address are still parsed from the body as user intent.
+"""
 
 import json
 import os
@@ -11,17 +16,22 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 def main():
     body = os.environ.get('ISSUE_BODY', '')
     issue_num = os.environ.get('ISSUE_NUM', '0')
+    issue_author = os.environ.get('ISSUE_AUTHOR', '')
 
-    # Parse Issue body
+    if not issue_author:
+        result = {'ok': False, 'error': '未设置 ISSUE_AUTHOR，无法确认兑换身份'}
+        write_result(result, issue_num)
+        return 1
+
+    # Parse Issue body for amount and address only.
+    # Username is NEVER read from body text — it comes from the authenticated
+    # GitHub identity to prevent spoofing.
     lines = body.split('\n')
-    username = ''
     amount = ''
     address = ''
 
     for i, line in enumerate(lines):
         stripped = line.strip()
-        if '用户名' in stripped and i + 1 < len(lines):
-            username = lines[i + 1].strip()
         if '兑换数量' in stripped and i + 1 < len(lines):
             raw_amt = lines[i + 1].strip()
             amount = ''.join(c for c in raw_amt if c.isdigit())
@@ -39,10 +49,13 @@ def main():
         write_result(result, issue_num)
         return 1
 
-    if not username or not amount or not address:
-        result = {"ok": False, "error": f"字段解析失败: user={username} amt={amount} addr={address}"}
+    if not amount or not address:
+        result = {"ok": False, "error": f"字段解析失败: amt={amount} addr={address}"}
         write_result(result, issue_num)
         return 1
+
+    # Use the authenticated issue author as the redemption identity.
+    username = issue_author
 
     # Run coin.py redeem --auto --json
     proc = subprocess.run(
