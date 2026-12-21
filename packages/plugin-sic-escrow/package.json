@@ -1,0 +1,8 @@
+{
+  "name": "@elizaos/plugin-sic-escrow",
+  "version": "0.1.0",
+  "main": "dist/index.js",
+  "dependencies": {
+    "@elizaos/core": "^0.1.0"
+  }
+}
