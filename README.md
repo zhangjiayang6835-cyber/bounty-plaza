@@ -97,3 +97,10 @@
 ---
 
 > 💡 有问题？在 Issue 中评论或联系管理员。
+
+### 🪙 [Web3] [BOUNTY $50] Hobie1Kenobi/agentic-crypto-swarm-pro
+
+- **Title:** [BOUNTY $50] Hobie1Kenobi/agentic-crypto-swarm-prototype#45 — [BOUNTY][Docs] 日本語 (ja) MCP連携ガイド — x402/Base USDC クイックスタート（$50提案）
+- **Amount:** $50
+- **Platform:** Web3
+- **Link:** [https://github.com/digitopia376-sketch/bounty-board/issues/87](https://github.com/digitopia376-sketch/bounty-board/issues/87)
