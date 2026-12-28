@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIC Task Board</title>
+  <style>
+    .open { background-color: #f0f8ff; }
+    .completed { background-color: #e0ffe0; }
+  </style>
+</head>
+<body>
+  <h1>SIC Task Board</h1>
+  <div id="tasks"></div>
+  <script>
+    const rpcUrl = 'https://mainnet.base.org';
+    const contractAddress = '0x6a156bb17046cb941b79ac7691b242163f98a472';
+    const abi = [
+      { "constant": true, "inputs": [], "name": "nextTaskId", "outputs": [{ "name": "", "type": "uint256" }], "payable": false, "stateMutability": "view", "type": "function" },
+      { "constant": true, "inputs": [{ "name": "taskId", "type": "uint256" }], "name": "getTask", "outputs": [{ "name": "status", "type": "uint8" }, { "name": "amount", "type": "uint256" }, { "name": "deadline", "type": "uint256" }, { "name": "poster", "type": "address" }, { "name": "worker", "type": "address" }, { "name": "specHash", "type": "bytes32" }], "payable": false, "stateMutability": "view", "type": "function" }
+    ];
+
+    async function fetchTasks() {
+      const provider = new ethers.providers.JsonRpcProvider(rpcUrl);
+      const contract = new ethers.Contract(contractAddress, abi, provider);
+      const nextId = await contract.nextTaskId();
+      const tasks = [];
+      for (let i = 1; i < nextId; i++) {
+        const task = await contract.getTask(i);
+        tasks.push({
+          id: i,
+          status: task[0],
+          amount: ethers.utils.formatUnits(task[1], 6),
+          deadline: new Date(task[2] * 1000).toISOString(),
+          poster: task[3],
+          worker: task[4],
+          specHash: task[5]
+        });
+      }
+      return tasks;
+    }
+
+    async function renderTasks() {
+      const tasks = await fetchTasks();
+      const tasksDiv = document.getElementById('tasks');
+      tasksDiv.innerHTML = '';
+      tasks.forEach(task => {
+        const taskDiv = document.createElement('div');
+        taskDiv.className = task.status === 0 ? 'open' : 'completed';
+        taskDiv.innerHTML = `
+          <h2>Task ID: ${task.id}</h2>
+          <p>Status: ${task.status === 0 ? 'Open' : 'Completed'}</p>
+          <p>Amount: ${task.amount} USDC</p>
+          <p>Deadline: ${task.deadline}</p>
+          <p>Poster: ${task.poster}</p>
+          <p>Worker: ${task.worker}</p>
+          <p>Spec Hash: ${task.specHash}</p>
+          <a href="https://basescan.org/address/${contractAddress}" target="_blank">View on BaseScan</a>
+        `;
+        tasksDiv.appendChild(taskDiv);
+      });
+    }
+
+    renderTasks();
+  </script>
+</body>
+</html>
