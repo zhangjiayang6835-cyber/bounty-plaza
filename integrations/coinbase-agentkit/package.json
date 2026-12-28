@@ -1,0 +1,13 @@
+{
+  "name": "coinbase-agentkit-sic-integration",
+  "version": "1.0.0",
+  "description": "Integration of Coinbase AgentKit with SIC",
+  "main": "index.js",
+  "scripts": {
+    "demo": "node demo.js"
+  },
+  "dependencies": {
+    "sic-escrow-mcp": "^1.0.0",
+    "coinbase-agentkit": "^1.0.0"
+  }
+}
