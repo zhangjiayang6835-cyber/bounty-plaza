@@ -39,7 +39,7 @@ VIRTUAL_KEYWORDS = re.compile(r"token|point|credit|xp\b|reputation|rank|level\b|
 def search_github():
     """搜索最近 30 天的 bounty Issue"""
     since = (datetime.now(timezone.utc).strftime("%Y-%m-%d"))
-    q = f"{SEARCH_QUERY} created:>2026-05-20"
+    q = f"{SEARCH_QUERY} created:>2025-05-20"
     url = f"https://api.github.com/search/issues?q={urllib.request.quote(q)}&sort=created&order=desc&per_page=50"
     req = urllib.request.Request(url, headers={"Authorization": f"token {GH_TOKEN}"})
     data = json.loads(urllib.request.urlopen(req).read())
@@ -112,9 +112,9 @@ Medium
     return result.get("number", "?")
 
 def is_real_external(item):
-    """排除自己的仓库 + 防止循环重复创建"""
+    # 排除自己的仓库 + 防止循环重复创建
     title = item.get("title", "")
-    if title.count("[Bounty]") > 1:  # 防止嵌套重复 [Bounty] [Bounty] [Bounty]...
+    if "[Bounty]" in title:  # 防止嵌套重复
         return False
     return is_not_own_repo(item)
 
