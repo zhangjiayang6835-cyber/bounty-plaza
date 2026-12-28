@@ -97,3 +97,7 @@
 ---
 
 > 💡 有问题？在 Issue 中评论或联系管理员。
+
+## Integrations
+
+- [Coinbase AgentKit Integration](integrations/coinbase-agentkit/README.md)
