@@ -97,3 +97,15 @@
 ---
 
 > 💡 有问题？在 Issue 中评论或联系管理员。
+
+### SIC Task Board
+
+A static web page that shows SIC tasks straight from Base mainnet, so anyone can see what is open, what is in progress and what has been paid, without reading raw contract calls.
+
+- **Live Preview:** [SIC Task Board](https://your-github-username.github.io/bounty-plaza/examples/task-board/)
+
+### Run Instructions
+
+1. Clone the repository.
+2. Navigate to the `examples/task-board/` directory.
+3. Open `index.html` in a web browser.
