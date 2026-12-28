@@ -97,3 +97,45 @@
 ---
 
 > 💡 有问题？在 Issue 中评论或联系管理员。
+
+### Bounty W1-3 (15 USDC): v0.4 Base Sepolia deploy and test report (DRAFT, testnet only)
+
+**Reward: 15 USDC** (worker receives 14.925 USDC after the 0.50% fee)
+
+## Goal
+
+Test the v0.4 prototype on a public testnet and tell us what breaks, before anyone considers deploying it.
+
+> **DRAFT - NOT AUDITED - TESTNET ONLY.** v0.4 is a design and prototype. It is not deployed anywhere and the live contract is v0.3.0. Source: [`contracts/SICEscrowV04.sol`](https://github.com/siccfo/sic-escrow/blob/main/contracts/SICEscrowV04.sol), design: [`docs/design/v0.4.md`](https://github.com/siccfo/sic-escrow/blob/main/docs/design/v0.4.md). Do not use real funds.
+
+## Acceptance criteria
+
+- Deploy `SICEscrowV04` and a test USDC (or Circle's Base Sepolia USDC if you can obtain it) to **Base Sepolia**. Include the deployment script (Foundry or equivalent) and the deployed addresses in your PR.
+- Run and document every flow in the design: post a bounty with proposals, poster selects a proposal, submit, accept, pull-based claim (including claim to another address and `claimFor`), deadline refund, per-task arbiter, dispute and resolve, and the blocklisted-worker recovery path. Include transaction links.
+- A written report (markdown, in `docs/reviews/` in your PR) with: findings ranked by severity with a reproducing test or trace each, anything in the design doc that the code does not do, gas numbers per function, and concrete suggestions.
+- Findings that are real and reproducible matter more than volume. Style notes, gas micro-tips and generic checklists do not count.
+- Do not deploy anything to Base mainnet.
+
+Submit as a pull request to this repository that references this issue.
+
+## How this bounty works: proposal first
+
+This bounty is **not** claimed on-chain. v0.3 lets anyone who claims first lock a task regardless of quality, so we use a proposal-first flow:
+
+1. **Comment on this issue** with a short plan (what you will build, how you will test it, how long it will take) and your **Base mainnet wallet address** for payout.
+2. **Do not self-claim** the task on-chain and do not deploy anything to Base mainnet.
+
+### 积分币奖励 / Coin Reward
+1156 coins
+
+### 真实赏金（USD）/ Real Reward
+$925
+
+### 难度 / Difficulty
+Medium
+
+### 认领方式
+评论 `/claim` 锁定任务 24h
+
+### 兑换说明
+> 查看 [REWARD_POLICY.md](REWARD_POLICY.md) 了解兑换规则
